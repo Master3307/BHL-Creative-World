@@ -4,12 +4,13 @@ using System.Linq;
 using BattleheartMods;
 using BepInEx;
 using BepInEx.Configuration;
+using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>Adds an empty meadow to the places of the first town, to try things out.</summary>
-[BepInPlugin(Guid, "BHL Creative World", "0.1.0")]
+[BepInPlugin(Guid, "BHL Creative World", "1.0.0")]
 [BepInDependency(Library.Guid)]
 public class WorldPlugin : BaseUnityPlugin
 {
@@ -22,8 +23,10 @@ public class WorldPlugin : BaseUnityPlugin
 
     private static float? usualLoss;
 
+    private static ManualLogSource log;
     private void Awake()
     {
+        log = Logger;
         size = Config.Bind("World", "Size", 100f, new ConfigDescription("Length of one side. The town square is about 40.", new AcceptableValueRange<float>(40, 200)));
         freeDeath = Config.Bind("World", "Dying is free", true, "You lose no gold when you die there.");
 
@@ -59,6 +62,7 @@ public class WorldPlugin : BaseUnityPlugin
             loss.SetValue(0f);
         }
         Build(GameObject.Find("Exit_Main").transform);
+        log.LogInfo("Built the Creative World, " + size.Value + " long on each side");
     }
 
     private static void Build(Transform exit)
